@@ -43,7 +43,7 @@ plt.tight_layout()
 plt.savefig(results / "countries.png")
 plt.close()
 
-## 3. Looking through the dataset to compare preferences on trip type customs from 
+## Looking through the dataset to compare preferences on trip type customs from 
 segments = []
 for col in ["sales_channel", "trip_type", "flight_day", "wants_extra_baggage",
             "wants_preferred_seat", "wants_in_flight_meals"]:
@@ -54,7 +54,7 @@ for col in ["sales_channel", "trip_type", "flight_day", "wants_extra_baggage",
         segments.append([col, str(value), int(row["count"]), row["rate_pct"]])
 pd.DataFrame(segments, columns=["feature", "group", "bookings", "rate_pct"]).to_csv(
     results / "customer_segments.csv", index=False)
-# 4. Explore booking lead time and length of stay (days).
+## Explore booking lead time and length of stay (days).
 read["lead_group"] = pd.cut(read["purchase_lead"], [-1, 7, 30, 90, 180, float("inf")],
                            labels=["0-7", "8-30", "31-90", "91-180", "181+"])
 read["stay_group"] = pd.cut(read["length_of_stay"], [-1, 3, 7, 14, 30, float("inf")],
@@ -73,7 +73,7 @@ routes = read.groupby("route")["booking_complete"].agg(["count", "mean"])
 routes.sort_values("count", ascending=False).to_csv(results / "all_routes.csv")
 print("\nTOP 10 ROUTES BY VOLUME:\n", routes.nlargest(10, "count").round(3))
 
-# 6. Random Forest with 5-fold cross-validation.
+## Random Forest with a 5-fold cross-validation to predict the seperation of buyers from non-buyers
 X = read.drop(columns=["booking_complete", "lead_group", "stay_group"])
 y = read["booking_complete"]
 text_cols = X.select_dtypes(include="object").columns
@@ -94,6 +94,7 @@ print("\nCLASSIFICATION REPORT:\n", classification_report(y_test, model.predict(
 sample = X_test.sample(n=250, random_state=42)
 importance = permutation_importance(model, sample, y_test.loc[sample.index],
                                     scoring="roc_auc", n_repeats=2, random_state=42)
+
 rank = pd.Series(importance.importances_mean, index=X.columns).sort_values(ascending=False)
 print("\nTOP MODEL FEATURES:\n", rank.head(10).round(3))
 rank.to_csv(results / "feature_importance.csv", header=["importance"])
